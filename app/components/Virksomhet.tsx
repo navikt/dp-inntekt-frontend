@@ -63,7 +63,6 @@ export default function Virksomhet({ virksomhet }: IProps) {
     };
 
     setUklassifisertInntekt(oppdatertetInntekter);
-
     setInntektEndret(true);
     setSlettBekreftet(false);
     setSlettType(undefined);

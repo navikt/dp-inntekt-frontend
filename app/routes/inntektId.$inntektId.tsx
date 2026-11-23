@@ -39,8 +39,7 @@ export async function loader({ request, url, params }: Route.LoaderArgs) {
   }
 
   const inntektData: IUklassifisertInntekt = await inntektResponse.json();
-
-  return data(inntektData);
+  return inntektData;
 }
 
 export default function Inntekt() {

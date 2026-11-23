@@ -26,15 +26,6 @@ export function sumTotaltInntekterForAlleVirksomheter(virksomheter: IVirksomhet[
   );
 }
 
-// Returnerer true hvis perioden dekker nøyaktig 36 måneder (inkludert fra- og til-måneden)
-export function inntektsPeriodeEr36Maneder(periode: IPeriode): boolean {
-  const fraDato = parse(periode.fraOgMed, "yyyy-MM", new Date());
-  const tilDato = parse(periode.tilOgMed, "yyyy-MM", new Date());
-
-  const antallManeder = differenceInMonths(tilDato, fraDato) + 1;
-  return antallManeder === 36;
-}
-
 export interface IVirksomhetInntekt {
   beskrivelse: string;
   inntektskilde: string;

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { IInntekt, IVirksomhet } from "~/types/inntekt.types";
 import {
   beregnTotalInntektForEnPeriode,
-  inntektsPeriodeEr36Maneder,
   parseNorskBeløpTilNumber,
   parseNumberTilNorskBeløp,
   sumTotaltInntekterForAlleVirksomheter,
@@ -143,24 +142,6 @@ describe("beregnTotalInntektForEnPeriode", () => {
     ];
 
     expect(beregnTotalInntektForEnPeriode(inntekter as IInntekt[], periode)).toBe(0);
-  });
-});
-
-describe("inntektsPeriodeEr36Maneder", () => {
-  it("returnerer true for nøyaktig 36 måneder", () => {
-    expect(inntektsPeriodeEr36Maneder({ fraOgMed: "2022-01", tilOgMed: "2024-12" })).toBe(true); // 2022-01 til 2024-12 er 36 måneder
-  });
-
-  it("returnerer false for mindre enn 36 måneder", () => {
-    expect(inntektsPeriodeEr36Maneder({ fraOgMed: "2022-01", tilOgMed: "2024-11" })).toBe(false);
-  });
-
-  it("returnerer false for mer enn 36 måneder", () => {
-    expect(inntektsPeriodeEr36Maneder({ fraOgMed: "2021-12", tilOgMed: "2024-12" })).toBe(false);
-  });
-
-  it("returnerer false hvis fraOgMed og tilOgMed er samme måned", () => {
-    expect(inntektsPeriodeEr36Maneder({ fraOgMed: "2022-01", tilOgMed: "2022-01" })).toBe(false);
   });
 });
 
