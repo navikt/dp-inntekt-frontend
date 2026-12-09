@@ -1,8 +1,8 @@
 allowBuilds:
-  msw: set this to true or false
+  msw: false
   playwright-chromium: false
   puppeteer: false
-  unrs-resolver: set this to true or false
+  unrs-resolver: false
 minimumReleaseAge: 4320
 overrides:
-  uuid@<11.1.1: '>=11.1.1'
+  uuid@<11.1.1: ">=11.1.1"
