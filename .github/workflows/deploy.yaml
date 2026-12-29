@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   push:
 
-env:
-  IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
-  LATEST_IMAGE: ghcr.io/${{ github.repository }}:latest
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -28,16 +28,8 @@ jobs:
           cache: "pnpm"
           registry-url: "https://npm.pkg.github.com"
 
-      - name: Cache node_modules
-        uses: actions/cache@v5
-        id: node_modules
-        with:
-          path: ./node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
-
       - name: Install dependencies
-        if: steps.node_modules.outputs.cache-hit != 'true'
-        run: pnpm install --ignore-scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
 
@@ -59,23 +51,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6.0.5
-
-      - name: Setup node
-        uses: actions/setup-node@v6.4.0
-        with:
-          node-version: "24.x"
-          cache: "pnpm"
-          registry-url: "https://npm.pkg.github.com"
-
-      - name: Cache node_modules
-        uses: actions/cache@v5
-        id: node_modules
-        with:
-          path: ./node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
-
       - name: Bygg og push Docker image
         uses: nais/docker-build-push@v0
         id: docker-build-push
@@ -83,7 +58,6 @@ jobs:
           team: teamdagpenger
           identity_provider: ${{ secrets.NAIS_WORKLOAD_IDENTITY_PROVIDER }}
           project_id: ${{ vars.NAIS_MANAGEMENT_PROJECT_ID }}
-          tag: ${{ env.VERSION_TAG }}
           build_secrets: NODE_AUTH_TOKEN=${{ secrets.READER_TOKEN }}
           push_image: true
           dockerfile: Dockerfile
@@ -94,6 +68,7 @@ jobs:
         with:
           target: build-export
           outputs: type=local,dest=build
+          cache-from: type=gha
           secrets: NODE_AUTH_TOKEN=${{ secrets.READER_TOKEN }}
 
       - name: Upload static files
