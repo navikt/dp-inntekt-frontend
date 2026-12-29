@@ -1,36 +1,30 @@
-FROM node:24-alpine AS node
-RUN corepack enable
-RUN corepack prepare pnpm@10.30.1 --activate
-RUN pnpm config set @navikt:registry=https://npm.pkg.github.com
-
-# build app
-FROM node AS app-build
+# syntax=docker/dockerfile:1
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:24-dev AS node
+USER root
 WORKDIR /app
+COPY ./package.json ./pnpm-lock.yaml ./pnpm-workspace.yaml ./
+RUN npm install --global pnpm@12.27.0 && \
+    pnpm config set @navikt:registry=https://npm.pkg.github.com
 
-COPY ./app ./app
-COPY ./public ./public/
-COPY ./vite.config.ts ./
-COPY ./package.json ./
-COPY ./pnpm-lock.yaml ./
-COPY ./react-router.config.ts ./
-
-
+# install all dependencies and build app
+FROM node AS app-build
 RUN --mount=type=secret,id=NODE_AUTH_TOKEN \
+    --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm config set //npm.pkg.github.com/:_authToken=$(cat /run/secrets/NODE_AUTH_TOKEN) && \
-    pnpm install --ignore-scripts && \
+    pnpm install --frozen-lockfile --ignore-scripts && \
     pnpm config delete //npm.pkg.github.com/:_authToken
+
+COPY ./react-router.config.ts ./vite.config.ts ./
+COPY ./public ./public/
+COPY ./app ./app
 RUN pnpm run build
 
-# install dependencies
+# install production dependencies
 FROM node AS app-dependencies
-WORKDIR /app
-
-COPY ./package.json ./
-COPY ./pnpm-lock.yaml ./
-
 RUN --mount=type=secret,id=NODE_AUTH_TOKEN \
+    --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm config set //npm.pkg.github.com/:_authToken=$(cat /run/secrets/NODE_AUTH_TOKEN) && \
-    pnpm install --ignore-scripts --prod && \
+    pnpm install --frozen-lockfile --ignore-scripts --prod && \
     pnpm config delete //npm.pkg.github.com/:_authToken
 
 # export build to filesystem (GitHub)

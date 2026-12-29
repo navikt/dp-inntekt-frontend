@@ -1,4 +1,7 @@
 .git
+.github
+.idea
+.nais
 .react-router
 build
 node_modules
