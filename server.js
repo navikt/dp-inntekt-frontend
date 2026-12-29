@@ -5,8 +5,6 @@ import { createRequestHandler } from "@react-router/express";
 import compression from "compression";
 import express from "express";
 
-process.env.NODE_ENV = process.env.NODE_ENV ?? "production";
-
 const buildPath = path.resolve(process.argv[2] ?? "./build/server/index.js");
 const build = await import(url.pathToFileURL(buildPath).href);
 const port = Number(process.env.PORT ?? 3000);
@@ -36,7 +34,7 @@ function accessLog(req, res, next) {
     const durationMs = Number(process.hrtime.bigint() - start) / 1e6;
     logger.info(
         { method: req.method, path: req.path, status: res.statusCode, durationMs: Math.round(durationMs) },
-        "Request",
+        `${req.method} ${req.path} ${res.statusCode}`,
     );
   });
   next();
