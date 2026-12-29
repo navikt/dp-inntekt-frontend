@@ -1,5 +1,6 @@
 import { PassThrough } from "node:stream";
 
+import { logger } from "@navikt/pino-logger";
 import { createReadableStreamFromReadable } from "@react-router/node";
 import { isbot } from "isbot";
 import type { RenderToPipeableStreamOptions } from "react-dom/server";
@@ -59,7 +60,7 @@ export default function handleRequest(
           // errors encountered during initial shell rendering since they'll
           // reject and get logged in handleDocumentRequest.
           if (shellRendered) {
-            console.log(error);
+            logger.error({ err: error }, "Feil under streaming-rendering");
           }
         },
       },
