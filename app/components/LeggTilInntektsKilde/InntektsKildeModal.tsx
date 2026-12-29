@@ -90,6 +90,8 @@ export default function InntektsKildeModal({
 
   const inntektskilde = form.value("inntektskilde") as string;
   const identifikator = form.value("identifikator") as string;
+  // Må leses under render for at rvf skal spore feltet. Ellers gir form.value() i klikk-handlerne en gammel verdi (tom streng).
+  const beskrivelse = form.value("beskrivelse") as string;
 
   useEffect(() => {
     if (form.error("identifikator")) {
@@ -198,7 +200,6 @@ export default function InntektsKildeModal({
       setManglerInntekt(false);
       ref?.current?.close();
 
-      const beskrivelse = form.value("beskrivelse");
       const inntektskilde = form.value("inntektskilde");
       const identifikator = form.value("identifikator");
 
@@ -255,7 +256,6 @@ export default function InntektsKildeModal({
       setInntektEndret(true);
       setManglerInntekt(false);
 
-      const beskrivelse = form.value("beskrivelse");
       const inntektskilde = form.value("inntektskilde");
       const identifikator = form.value("identifikator");
       const inntekter = lagInntektListe(beskrivelse, inntektskilde, identifikator, inntekterArray);
