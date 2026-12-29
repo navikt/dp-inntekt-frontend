@@ -1,6 +1,7 @@
 import { redirect } from "react-router";
 import type { Route } from "./+types/_index";
 import { lagreInntekt } from "~/models/inntekt.server";
+import { finnInntekterUtenBeskrivelse } from "~/utils/inntekt-payload.util";
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
@@ -10,6 +11,17 @@ export async function action({ request }: Route.ActionArgs) {
   const opplysningTypeId = entries["opplysningId"] as string;
   const erArena = (entries["erArena"] as string) || "false";
   const payload = entries["payload"] as string;
+
+  const antallUtenBeskrivelse = finnInntekterUtenBeskrivelse(payload);
+  if (antallUtenBeskrivelse > 0) {
+    console.warn(
+      `Avviser lagring av inntektId=${inntektId}: ${antallUtenBeskrivelse} inntekt(er) mangler inntektstype`,
+    );
+    throw new Response("Inntektstype er påkrevd for alle inntekter", {
+      status: 400,
+      statusText: "Bad Request",
+    });
+  }
 
   const lagreInntektResponse = await lagreInntekt(
     request,
